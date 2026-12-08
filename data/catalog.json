@@ -1,0 +1,126 @@
+{
+  "challenges": [
+    {
+      "id": 1,
+      "category": "UI/UX Design",
+      "title": "Mobile banking app UI/UX Design",
+      "company": "KoraPay Labs",
+      "requirements": "UI/UX Designer · Bachelor’s Degree",
+      "prize": 300000,
+      "description": "Redesign merchant verification to cut mobile drop-off. The winner continues on a 3-month paid contract; all valid entries receive a participation letter.",
+      "daysLeft": 12,
+      "deliverables": [
+        "A redesigned merchant verification flow",
+        "High-fidelity mobile screens and a clickable prototype",
+        "A short explanation of your design decisions"
+      ],
+      "skills": [
+        "UI design",
+        "UX research",
+        "Prototyping"
+      ]
+    },
+    {
+      "id": 2,
+      "category": "Frontend & Web",
+      "title": "Real-Time Solar Telemetry UI",
+      "company": "VoltGrid Energy",
+      "requirements": "Frontend Engineer · Open to All",
+      "prize": 800000,
+      "description": "Build a live grid-monitoring view for 60Hz inverter streams. The winner joins the core telemetry squad; all valid entries receive a participation letter.",
+      "daysLeft": 18,
+      "deliverables": [
+        "A responsive telemetry dashboard",
+        "A working demo using simulated inverter data",
+        "Source code and a short setup guide"
+      ],
+      "skills": [
+        "Frontend",
+        "Data visualization",
+        "Real-time interfaces"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": 101,
+      "title": "Code2Career Hackathon",
+      "category": "Hackathons",
+      "date": "24 - 29 Jan 2027 (6-day hackathon)",
+      "location": "Mandalay (exact venue to be announced soon)",
+      "description": "A launchpad for young tech talents to learn, create, collaborate, and kickstart their careers in the IT industry.",
+      "details": "Eligibility\nUndergraduate • Postgraduate under 28 • Web development • Mobile development\n\nAll that you need to know about Code2Career Hackathon\n\nEvent Details:\n• Date: 24 - 29 Jan 2027 (6-day hackathon)\n• Demo day - 30 Jan 2027\n• Location - Mandalay (exact venue to be announced soon)\n• Entry Fee - Free\n\nAbout the Event:\n• organized by Myanmar-Japan Center for Human Resources Development (MJC) in partnership with Impact Hub Yangon.\n• launchpad for young tech talents to learn, create, collaborate, and kickstart their careers in the IT industry.\n\nImportant Information\n• Completely free for everyone.\n• Built Real Solutions.\n• Learn from industry mentor.\n• Showcase your talent.\n\nImportant dates & deadlines?\n• Registration deadline - 25 Nov 26, 11:59 PM MMT\n\nApply here:\nhttps://docs.google.com/forms/d/e/1FAIpQLScj84_YjQ3JJLsbwPTpKH_owrcmo_roHQfUeNWZd3UsDsCyUw/viewform?usp=dialog\n\nContact the organisers:\n• 19 November 2026 (Thursday)\n• 6:30 PM - 8:00 PM\n• Registration: https://shorturl.at/9VD0J\n• Contact Us:\n• Email: yangon@impacthub.net\n• Phone: 09 880914389, 09974969625",
+      "endDate": "2027-01-30",
+      "deadline": "2026-11-25",
+      "applicationUrl": "https://docs.google.com/forms/d/e/1FAIpQLScj84_YjQ3JJLsbwPTpKH_owrcmo_roHQfUeNWZd3UsDsCyUw/viewform?usp=dialog",
+      "external": true,
+      "sessionUrl": "https://shorturl.at/9VD0J"
+    },
+    {
+      "id": 102,
+      "title": "MANDALAY YOUTH INNOVATION & ENTREPRENEURSHIP HACKATHON 2026",
+      "category": "Hackathons",
+      "date": "7 - 10 Dec 2026",
+      "location": "Mandalay (MIIT)",
+      "description": "Organized through MRYEA & AIM, one of Mdy's leading business college.",
+      "details": "Eligibility\n• Calling all young people in MDY!\n\nAll that you need to know about Mandalay Youth Innovation & Entrepreneurship Hackathon 2026\n\nEvent Details:\n• Orientation Session - 7 Dec 2026\n• Mentoring Session - 8 Dec 2026\n• Final Presentation - 10 Dec 2026\n• Location - Mandalay (MIIT)\n• Entry Fee - Free\n\nAbout the Event:\n• organized through MRYEA & AIM, one of Mdy's leading business college.\n\nOpportunity:\n• Turn business ideas into reality\n• Innovative thinking into practical business solutions.\n• Enhance teamwork, leadership, and problem solving skills.\n• Present and pitch your ideas in front of business professionals\n\nImportant Information\n• Completely free for everyone.\n• You don't need to have previous business experience to participate!\n• Exiciting Cash Prizes for the WINNERS!\n   - First Prize: 20 lks\n   - Second Prize: 10 lks\n   - Third Prize: 5 lks\n\n\"YOUR IDEA. YOUR OPPORTUNIES. YOUR FUTURE.\"\n\nImportant dates & deadlines?\n• Registration deadline - 2 Dec\n\nApply here:\nhttps://forms.gle/wwwmTMXyvm7Yyxii9\n\nContact the organisers:\n• 09 400 5999 30",
+      "endDate": "2026-12-10",
+      "deadline": "2026-12-02",
+      "applicationUrl": "https://forms.gle/wwwmTMXyvm7Yyxii9",
+      "external": true
+    },
+    {
+      "id": 103,
+      "title": "One project, One week Hackathon 2026",
+      "category": "Hackathons",
+      "date": "25 - 31 May 2026",
+      "location": "Yangon (Times City, Technortal campus)",
+      "description": "Organized by TECHNORTAL. AI edition (7 days duration). Physical / On-site.",
+      "details": "Eligibility\n• Youth having basics concept on coding, programming.\n• Web development, Mobile development, UI/UX designer, Tech Entrepreneur.\n\nAll that you need to know about One project, One week Hackathon 2026\n\nEvent Details:\n• Date - 25 - 31 May 2026\n• Interview Session - 11 May 2026 (30 selected applicants)\n• Physical Presentation - 25 May 2026\n• Location - Yangon (Times City, Technortal campus)\n• Entry Fee - Free\n\nAbout the Event:\n• organized by TECHNORTAL\n• AI edition (7 days duration)\n• Phusical / On-site\n\nOpportunity:\n• Real-world Project Development\n• Teamwork and collaboration\n• AI tools and Modern Development Skills\n• Mentorship from Industry Professinals\n• Portfolio Building\n• Networking opportunities\n\nImportant Information\n• Completely free for everyone.\n• don't need to be expert.\n• work with team.\n• must attend the physical event in Yangon.\n\nImportant dates & deadlines?\n• Registration Deadline - May 10 2026\n\nApply here:\nhttps://forms.gle/qnwAPvsM9wTtKtWL8\n\nContact the organisers:\n• technortal@gmail.com",
+      "endDate": "2026-05-31",
+      "deadline": "2026-05-10",
+      "applicationUrl": "https://forms.gle/qnwAPvsM9wTtKtWL8",
+      "external": true
+    },
+    {
+      "id": 104,
+      "title": "WE SUPPORT MYANMAR ENTREPRENEURS Global Entrepreneurships Week (GEW) 2026",
+      "category": "Events",
+      "date": "28 Nov 2026 | 9:00 AM - 7:00 PM",
+      "location": "Institut français de Birmanie, Yangon, Myanmar.",
+      "description": "Free and open to the public. Festival, Workshops & Exhibition. Offline / Physical participation.",
+      "details": "Eligibility\n• Open to the public.\n\nAll that you need to know about WE SUPPORT MYANMAR ENTREPRENEURS Global Entrepreneurships Week (GEW) 2026.\n\nEvent details:\n• Date - 28 Nov 2026\n• Time - 9:00 AM - 7:00 PM\n• Venue - Institut français de Birmanie, Yangon, Myanmar.\n• Admission - Free and open to the public.\n\nAbout the event:\n• Category - Entrpreneurships, Business, Networking.\n• Type - Festival, Workshops & Exhibition.\n• Organizer - Institut français de Birmanie, Yangon, Myanmar (IFB)\n• Event mode - Offline / Physical\n• Participation - Individual\n\nOpportunity:\n• Entrpreneurship.\n• Public speaking.\n• Networking.\n• Design Thinking.\n• Business Development.\n• Marketing.\n• Collaboration.\n\nImportant information:\n• Individual attendence.\n• No team required for general attendance.\n• Required for in-person activities.\n\nImportant dates & deadlines:\n• Registration Deadline - Not specified.",
+      "endDate": "2026-11-28",
+      "deadline": null,
+      "applicationUrl": null,
+      "external": true
+    },
+    {
+      "id": 105,
+      "title": "15th Science Film Festival Myanmar 2026",
+      "category": "Events",
+      "date": "23 Nov 2026 | 9:30 AM - 3 PM",
+      "location": "Auditorium of GOETHE-INSTITUT MYANMAR",
+      "description": "An international educational film festival exploring AI, science, technology, and education. Hybrid: online and onsite.",
+      "endDate": "2026-12-20",
+      "deadline": null,
+      "applicationUrl": null,
+      "external": true,
+      "admission": "Admission not specified",
+      "details": "Eligibility\n• Open to Children to general public interested in science and technology.\n\nAll that you need to know about 15th Science Film Festival Myanmar 2026.\n\nEvent details:\n• Date - 23 Nov 2026.\n• Time - 9:30 AM - 3 PM.\n• Venue - Auditorium of GOETHE-INSTITUT MYANMAR.\n• Theme - AI.\n• Event Mode - Hybrid (Online & Onsite).\n\nAbout the event:\n• Category - Science, technology, Education, AI.\n• Type - International Educational Film Festival.\n• Organizer - Myanmar YMCA, Science Film Festival, GOETHE-INSTITUT\n• Started Since - 2012\n\nOpportunity:\n• Learn about AI.\n• Improve Science and Technology knowledge.\n• Understand the role of technology in everyday life.\n• Explore international educational films.\n\nImportant information:\n• Selected films will be shown in Myanmar language.\n• Some films will be shown in their original languages with English Subtitles.\n\nImportant dates & deadlines:\n• Festival End date - 20 Dec 2026"
+    },
+    {
+      "id": 106,
+      "title": "100 Years, Connected by People: The Story of Tai Iron Works and Lessons from the Front Lines of Management",
+      "category": "Events",
+      "date": "Mandalay: 27 Nov 2026 | Yangon: 1 Dec 2026",
+      "location": "Myanmar-Japan Center (MJC), Mandalay and Yangon",
+      "description": "A free management seminar with Mr. Sanji TAI, Chairman of TAI Iron Works Co., Ltd. Learn from a Japanese company's 100-year business journey.",
+      "endDate": "2026-12-01",
+      "deadline": null,
+      "applicationUrl": "https://docs.google.com/forms/d/e/1FAIpQLSchpVpLBr1dv396ccLFduwRTpSRXnLlIJZg9PVuk3fxmVCmgg/viewform?usp=header",
+      "external": true,
+      "details": "Eligibility\n• Open to business owners, entrepreneurs, managers, and anyone interested in business and management.\n• Individual participation.\n• Limited seat.\n\nAll that you need to know about the Management Seminar.\n\nEvent details: Mandalay\n• Date - 27 Nov 2026 (Friday).\n• Time - 1:00 PM - 4:00 PM.\n• Venue - Myanmar-Japan Center (Mandalay) Office, Block 1, Unit 6, Water Street, Mingalar Mandalay.\n\nEvent details: Yangon\n• Date - 1 Dec 2026 (Tuesday).\n• Time - 1:00 PM - 4:00 PM.\n• Venue - Myanmar-Japan Center (Yangon) Office, 12th Floor, UMFCCI Office Tower, No. 29, Min Ye Kyaw Swa Road, Lanmadaw Township, Yangon.\n• Admission - Free.\n• Event Mode - Offline / Physical.\n\nAbout the event:\n• Category - Business, Management, Entrepreneurship, Leadership.\n• Type - Seminar / Business Talk.\n• Speaker - Mr. Sanji TAI.\n• Position - Chairman, TAI Iron Works Co., Ltd.\n• Organizer - Myanmar-Japan Center (MJC).\n• Participation - Individual.\n• Duration - 3 Hours.\n• Location - Yangon and Mandalay, Myanmar.\n\nOpportunity:\n• Learn from the 100-year business journey of a Japanese company.\n• Gain practical management knowledge.\n• Understand long-term business success strategies.\n• Improve leadership and management skills.\n• Understand trust and people-centered management.\n• Gain real-world business experience and insights.\n\nImportant information:\n• Free admission for all participants.\n• Open to business owners and anyone interested in management.\n• Individual attendance; no team required.\n• Limited seats are available.\n• Advance registration through Google Form is required.\n• Participants can choose the seminar location in Yangon or Mandalay.\n\nImportant dates & deadlines:\n• Mandalay Seminar - 27 Nov 2026.\n• Yangon Seminar - 1 Dec 2026.\n• Registration Deadline - Not specified (limited seats available).\n• Seminar Time - 1:00 PM - 4:00 PM.\n\nRegistration Link:\nhttps://docs.google.com/forms/d/e/1FAIpQLSchpVpLBr1dv396ccLFduwRTpSRXnLlIJZg9PVuk3fxmVCmgg/viewform?usp=header\n\nContact information:\n• Phone - 09 250 185 455, 09 898 705 124\n• Email - mjc.hrd@gmail.com"
+    }
+  ]
+}
