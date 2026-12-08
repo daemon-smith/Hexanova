@@ -59,7 +59,8 @@
   .step-card { border-radius: 24px; background: #fff; padding: 24px 22px 26px; min-height: 218px; }
   .step-icon { display: grid; place-items: center; background: #ffdfc5; width: 54px; height: 54px; border-radius: 10px; color: #67442b; }
   .section-challenges { padding-block: 60px 110px; }
-  .search-field { display: flex; align-items: center; gap: 10px; background: #f2f1f6; border-radius: 9px; padding: 10px 18px; box-shadow: 0 3px 0 #d7d2cc; width: 330px; color: #7d7882; }
+  .search-field { display: flex; align-items: center; gap: 10px; background: #f2f1f6; border-radius: 9px; padding: 10px 18px; box-shadow: 0 3px 0 #d7d2cc; width: 330px; max-width: 100%; min-width: 0; color: #7d7882; }
+  .search-field > svg { flex-shrink: 0; }
   .search-field input { outline: none; background: transparent; min-width: 0; width: 100%; font-size: 14px; color: var(--color-ink); }
   .search-field:focus-within { outline: 2px solid #9b4c2c; outline-offset: 3px; }
   .challenges-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 88px; margin-top: 68px; }
@@ -82,6 +83,7 @@
   .empty-state h3 { margin-top: 16px; font-weight: 600; }
   .empty-state p { margin-top: 8px; color: var(--color-muted); font-size: 14px; }
   .modal { background: #fff; color: var(--color-ink); border: none; padding: 30px; border-radius: 24px; width: min(560px, calc(100% - 32px)); max-height: calc(100dvh - 48px); margin: auto; box-shadow: 0 24px 100px #24170f30; }
+  .modal { overflow: auto; overscroll-behavior: contain; overflow-wrap: anywhere; }
   .modal::backdrop { background: #271d1459; backdrop-filter: blur(5px); }
   .field-label { display: grid; gap: 8px; font-size: 14px; font-weight: 500; }
   .field-label input, .field-label textarea { width: 100%; border: 1px solid #d9cec4; border-radius: 10px; background: #fffcf9; padding: 11px 13px; font-size: 16px; font-weight: 400; }
@@ -109,10 +111,12 @@
 }
 @media (max-width: 800px) {
   .desktop-nav { display: none; }
-  .mobile-menu-button { display: grid; }
+  .mobile-menu-button { display: grid; width: 44px; height: 44px; flex-shrink: 0; }
+  .signin-button, .mobile-nav a { min-height: 44px; }
   .mobile-nav { display: grid; position: absolute; top: calc(100% + 10px); left: 0; right: 0; gap: 4px; background: white; padding: 16px; border-radius: 20px; box-shadow: 0 15px 30px #6c48341a; }
   .mobile-nav a { padding: 12px 16px; border-radius: 10px; font-size: 15px; }
   .mobile-nav a:hover { background: #fff2e8; }
+  .hero { min-height: 0; padding-block: 76px; }
   .hero-badges { gap: 14px; }
   .hero-badge { min-width: 0; font-size: 11px; padding-inline: 15px; }
   .hero h1 { font-size: 42px; }
@@ -127,7 +131,7 @@
 }
 @media (max-width: 600px) {
   html { scroll-padding-top: 20px; }
-  .page-container { width: calc(100% - 40px); }
+  .page-container { width: calc(100% - clamp(24px, 8vw, 40px)); }
   .site-header { padding-top: 18px; }
   .nav-shell { min-height: 66px; padding: 10px 13px; border-radius: 36px; gap: 8px; }
   .nav-shell img { width: 38px; height: 38px; }
@@ -135,12 +139,12 @@
   .nav-shell > a span { font-size: 21px; }
   .nav-challenge { display: none; }
   .signin-button { font-size: 13px; }
-  .hero { min-height: 0; padding-top: 65px; padding-bottom: 64px; }
+  .hero { padding-block: clamp(36px, 11vw, 64px); }
   .hero-badges { flex-wrap: wrap; gap: 10px; margin-bottom: 28px; }
-  .hero-badge { font-size: 10px; padding: 5px 12px; }
+  .hero-badge { font-size: 12px; padding: 5px 12px; }
   .hero h1 { font-size: clamp(32px, 8vw, 42px); letter-spacing: -1.1px; line-height: 1.25; }
   .hero-description { margin-top: 26px; line-height: 1.9; font-size: 15px; }
-  .hero-cta { min-width: 225px; margin-top: 28px; }
+  .hero-cta { width: min(100%, 270px); min-width: 0; text-align: center; margin-top: 28px; }
   .section-title { font-size: 29px; letter-spacing: -.8px; }
   .section-description { font-size: 14px; margin-top: 14px; }
   .steps-grid, .challenges-grid, .events-grid { grid-template-columns: 1fr; gap: 22px; margin-top: 34px; }
@@ -155,8 +159,9 @@
   .event-toolbar { align-items: start; gap: 22px; }
   .event-card { min-height: 225px; padding: 24px; }
   .event-card h3 { font-size: 20px; }
-  .filter-tab { padding: 7px 12px; }
-  .modal { padding: 24px; }
+  .filter-tab { min-height: 44px; padding: 7px 12px; }
+  .button-small { min-height: 44px; padding-inline: 20px; }
+  .modal { padding: clamp(16px, 5vw, 24px); }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -174,7 +179,7 @@
 .brief-qualifications span { display:flex; align-items:center; gap:4px; }
 .brief-qualifications svg { width:16px; height:16px; }
 .brief-description { margin-top:40px; font-size:14px; line-height:1.6; color:#524d47; }
-.brief-card-bottom { border-top:1px solid #a9a097; margin-top:34px; padding-top:18px; display:flex; align-items:center; justify-content:space-between; }
+.brief-card-bottom { border-top:1px solid #a9a097; margin-top:34px; padding-top:18px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; }
 .briefs-sidebar { background:white; border-radius:28px; padding:32px 28px 60px; }
 .ranked-brief { background:#ffdcc1; border-radius:18px; padding:18px 22px; text-align:left; display:flex; justify-content:space-between; align-items:center; gap:16px; font-size:12px; }
 .ranked-brief:hover { background:#ffcca6; }
@@ -192,3 +197,12 @@
 .desktop-nav.info-nav-active a:first-child { background:transparent; }
 .desktop-nav.info-nav-active a:nth-child(3) { background:white; }
 @media(max-width:700px) { .info-page-grid { grid-template-columns:1fr; } .info-page-card { padding:25px; } .info-page-toolbar .search-field { width:100%; } .info-offer-page { padding-top:36px; } }
+@media (max-width: 600px) {
+  .briefs-page, .info-offer-page { padding-bottom: 56px; }
+  .briefs-filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .briefs-filters .filter-tab { min-width: 0; padding-inline: 10px; }
+  .brief-card, .info-page-card { padding: 20px; overflow-wrap: anywhere; }
+  .brief-qualifications { gap: 12px; margin-top: 22px; }
+  .brief-description { margin-top: 24px; }
+  .info-page-toolbar { margin-top: 24px; gap: 16px; }
+}
