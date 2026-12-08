@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { filterChallenges, filterEvents, formatPrize } from '../src/lib/catalog.js';
+import { filterChallenges, filterEvents, formatPrize } from '../frontend/src/lib/catalog.js';
 
 const catalog = JSON.parse(readFileSync(new URL('../data/catalog.json', import.meta.url)));
 

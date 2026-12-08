@@ -3,7 +3,7 @@ import InfoOfferPage from './components/InfoOfferPage.jsx';
 import EventDetails, { eventStatus } from './components/EventDetails.jsx';
 import ChallengesPage from './components/ChallengesPage.jsx';
 import { useEffect, useMemo, useState } from 'react';
-import catalog from '../data/catalog.json';
+import catalog from '../../data/catalog.json';
 import Icon from './components/Icon.jsx';
 import Modal from './components/Modal.jsx';
 import AuthForm from './components/AuthForm.jsx';
