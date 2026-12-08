@@ -4,15 +4,22 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__ . '/bootstrap.php';
 
 try {
-    $db = database(false);
-    $name = env('DB_NAME', 'skillup');
-    $db->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-    $db->exec("USE `$name`");
+    $schemaOnly = in_array('--schema-only', $argv, true);
+    $db = database($schemaOnly);
+    if (!$schemaOnly) {
+        $name = env('DB_NAME', 'skillup');
+        $db->exec("CREATE DATABASE IF NOT EXISTS `$name` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
+        $db->exec("USE `$name`");
+    }
     $schema = file_get_contents(__DIR__ . '/schema.sql');
     foreach (explode(';', $schema) as $statement) if (trim($statement) !== '') $db->exec($statement);
 
     require __DIR__ . '/migrate.php';
     migrate($db);
+    if ($schemaOnly) {
+        echo "SkillUp database schema is ready.\n";
+        exit;
+    }
 
     $catalog = json_decode(file_get_contents(__DIR__ . '/../data/catalog.json'), true, 512, JSON_THROW_ON_ERROR);
     $db->beginTransaction();

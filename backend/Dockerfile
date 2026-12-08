@@ -15,3 +15,5 @@ RUN sed -ri -e 's!/var/www/html!${APACHE_DOCUMENT_ROOT}!g' \
     && chown -R www-data:www-data /var/www/html/storage
 
 EXPOSE 80
+
+CMD ["sh", "-c", "if [ \"${APP_ENV:-}\" = production ] && [ -n \"${DB_HOST:-}\" ]; then php /var/www/html/setup.php --schema-only || exit 1; fi; exec apache2-foreground"]
