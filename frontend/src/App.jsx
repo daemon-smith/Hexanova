@@ -1,4 +1,6 @@
 import AdminPanel from './components/AdminPanel.jsx';
+import HeroArtwork from './components/HeroArtwork.jsx';
+import ProjectSubmission from './components/ProjectSubmission.jsx';
 import CompanyDashboard from './components/CompanyDashboard.jsx';
 import InfoOfferPage from './components/InfoOfferPage.jsx';
 import EventDetails, { eventStatus } from './components/EventDetails.jsx';
@@ -61,7 +63,7 @@ function ParticipationForm({ challenge, onComplete }) {
     <h3 className="font-semibold">Your application</h3>
     <p className="text-sm text-muted">The challenge organiser can review your name, portfolio link, and application message.</p>
     <label className="field-label">Portfolio or project link<input name="portfolioUrl" type="url" placeholder="https://your-portfolio.com" required maxLength={2048} /></label>
-    <label className="field-label">Tell the team about yourself<textarea name="motivation" rows={4} minLength={30} maxLength={2000} placeholder="Share your relevant experience and why this project interests you." required /><span className="text-xs font-normal text-muted">30–2,000 characters</span></label>
+    <label className="field-label">Tell the team about yourself<textarea name="motivation" rows={4} minLength={20} maxLength={2000} placeholder="Share your relevant experience and why this project interests you." required /><span className="text-xs font-normal text-muted">20–2,000 characters</span></label>
     {error && <p role="alert" className="error-message">{error}</p>}
     <button className="button-primary" disabled={busy}>{busy ? 'Submitting…' : 'Submit application'}</button>
   </form>;
@@ -82,7 +84,7 @@ function AccountPanel({ user, onLogout }) {
     {error && <p role="alert" className="error-message mt-4">{error}</p>}
     {!activity && !error && <p className="mt-6 text-sm text-muted">Loading your activity…</p>}
     {activity && <div className="my-6 grid gap-6">
-      <div><h3 className="mb-3 font-semibold">Challenge applications</h3>{activity.applications.length ? <ul className="grid gap-2">{activity.applications.map((item) => <li key={item.id} className="rounded-xl bg-canvas p-4 text-sm"><strong className="block">{item.title}</strong><span className="mt-1 block capitalize text-muted">{item.status}</span></li>)}</ul> : <p className="text-sm text-muted">No applications yet. Find a challenge that fits your skills.</p>}</div>
+      <div><h3 className="mb-3 font-semibold">Challenge applications</h3>{activity.applications.length ? <ul className="grid gap-2">{activity.applications.map((item) => <li key={item.id} className="rounded-xl bg-canvas p-4 text-sm"><strong className="block">{item.title}</strong><span className="mt-1 block capitalize text-muted">{item.status}</span>{user.role === 'member' && <ProjectSubmission item={item} onSaved={async () => setActivity(await api('/me/activity'))} />}</li>)}</ul> : <p className="text-sm text-muted">No applications yet. Find a challenge that fits your skills.</p>}</div>
       <div><h3 className="mb-3 font-semibold">Event registrations</h3>{activity.events.length ? <ul className="grid gap-2">{activity.events.map((item) => <li key={item.id} className="rounded-xl bg-canvas p-4 text-sm"><strong className="block">{item.title}</strong><span className="mt-1 block text-muted">{item.date}</span></li>)}</ul> : <p className="text-sm text-muted">Your registered events will appear here.</p>}</div>
     </div>}
     <button className="button-secondary mt-5 w-full" onClick={logout} disabled={busy}>{busy ? 'Signing out…' : 'Sign out'}</button>
@@ -134,7 +136,8 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [notice]);
 
-  const visibleChallenges = useMemo(() => filterChallenges(challenges, query), [challenges, query]);
+  const matchingChallenges = useMemo(() => filterChallenges(challenges, query), [challenges, query]);
+  const visibleChallenges = matchingChallenges.slice(0, 6);
   const visibleEvents = useMemo(() => filterEvents(events, category).slice(0, 3), [events, category]);
 
   async function refreshListings() {
@@ -183,6 +186,7 @@ export default function App() {
           <p className="hero-description">Companies post reviewed challenges with clear requirements and listed prize pools. Explore company projects alongside curated hackathons, engineering events, and webinars.</p>
           <a className="button-primary hero-cta" href="#skill-challenges">Explore Challenges</a>
         </div>
+        <HeroArtwork />
       </section>
 
       <section id="how-it-works" className="section section-how">
@@ -196,9 +200,10 @@ export default function App() {
       <section id="challenges" className="section section-challenges">
         <div className="page-container">
           <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center"><h2 className="section-title">Featured Skill Challenges</h2><label className="search-field"><Icon name="search" width="17" height="17" /><span className="sr-only">Search challenge briefs</span><input type="search" placeholder="Search briefs…" value={query} onChange={(event) => setQuery(event.target.value)} /></label></div>
-          <p aria-live="polite" className="section-description">Showing {visibleChallenges.length} open company {visibleChallenges.length === 1 ? 'challenge' : 'challenges'}</p>
+          <p aria-live="polite" className="section-description">Showing {visibleChallenges.length}{matchingChallenges.length > 6 ? ` of ${matchingChallenges.length}` : ''} open company {matchingChallenges.length === 1 ? 'challenge' : 'challenges'}</p>
           <div className="challenges-grid">{visibleChallenges.map((challenge) => <ChallengeCard key={challenge.id} challenge={challenge} onOpen={(item) => openModal({ type: 'challenge', item })} />)}</div>
           {!visibleChallenges.length && <div className="empty-state"><Icon name="search" width="28" height="28" /><h3>No matching challenges</h3><p>Try a role, company, or skill like “design” or “frontend”.</p><button className="button-secondary mt-4" onClick={() => setQuery('')}>Clear search</button></div>}
+          <a className="button-secondary mt-8 inline-flex" href="#skill-challenges">View all challenges</a>
         </div>
       </section>
 
@@ -214,6 +219,10 @@ export default function App() {
       </>}
     </main>
 
+    <footer className="border-t border-[#eaded4] py-6 text-center text-sm text-muted">
+      <div className="page-container">© 2026 SkillUp</div>
+    </footer>
+
     {connection === 'offline' && <div className="preview-notice" role="status">Design preview · Sample content is shown while the PHP API is offline.</div>}
     {notice && <div className="toast" role="status"><Icon name="check" /><span>{notice}</span><button aria-label="Dismiss notification" onClick={() => setNotice('')}><Icon name="close" width="16" height="16" /></button></div>}
 
@@ -225,7 +234,7 @@ export default function App() {
       <p className="mt-5 text-sm leading-relaxed text-muted">{modal.item.description}</p>
       <h3 className="mt-6 font-semibold">What to prepare</h3><ul className="mt-3 grid gap-2">{modal.item.deliverables.map((item) => <li className="flex items-start gap-2 text-sm text-muted" key={item}><Icon name="check" className="mt-0.5 shrink-0 text-brown" width="16" height="16" />{item}</li>)}</ul>
       <div className="mt-5 flex flex-wrap gap-2">{modal.item.skills.map((skill) => <span className="rounded-full bg-canvas px-3 py-1 text-xs" key={skill}>{skill}</span>)}</div>
-      {connection !== 'connected' ? <p className="mt-6 rounded-xl bg-canvas p-4 text-sm text-muted">This is a sample brief. Applications become available when the PHP API and database are connected.</p> : modal.item.daysLeft <= 0 ? <p className="mt-6 text-sm text-muted">Applications for this challenge have closed.</p> : user ? <ParticipationForm challenge={modal.item} onComplete={() => { setModal(null); setNotice('Application submitted. You can track it in your account.'); }} /> : <button className="button-primary mt-7 w-full" onClick={requireLogin}>Sign in to apply</button>}
+      {connection !== 'connected' ? <p className="mt-6 rounded-xl bg-canvas p-4 text-sm text-muted">This is a sample brief. Applications become available when the PHP API and database are connected.</p> : modal.item.daysLeft <= 0 ? <p className="mt-6 text-sm text-muted">Applications for this challenge have closed.</p> : user && user.role !== 'member' ? <p className="mt-6 text-sm text-muted">Only member accounts can participate in Skill Challenges.</p> : user ? <ParticipationForm challenge={modal.item} onComplete={() => { setModal(null); setNotice('Application submitted. You can track it in your account.'); }} /> : <button className="button-primary mt-7 w-full" onClick={requireLogin}>Sign in to apply</button>}
     </Modal>}
     {modal?.type === 'event' && <Modal key={`event-${modal.item.id}`} title={modal.item.title} onClose={() => setModal(null)}>
       <EventDetails event={modal.item} />

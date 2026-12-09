@@ -80,3 +80,20 @@ CREATE TABLE IF NOT EXISTS company_submissions (
     INDEX review_queue (status, id),
     FOREIGN KEY (company_id) REFERENCES company_profiles(user_id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS offer_images (
+    submission_id BIGINT UNSIGNED PRIMARY KEY,
+    mime VARCHAR(30) NOT NULL,
+    image_data MEDIUMBLOB NOT NULL,
+    FOREIGN KEY (submission_id) REFERENCES company_submissions(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS project_submissions (
+    application_id BIGINT UNSIGNED PRIMARY KEY,
+    project_url VARCHAR(2048) NULL,
+    description TEXT NOT NULL,
+    file_name VARCHAR(255) NULL,
+    file_data MEDIUMBLOB NULL,
+    updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (application_id) REFERENCES applications(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

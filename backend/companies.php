@@ -65,6 +65,7 @@ function submissionPayload(array $body, string $kind): array
         'location' => textField($body, 'location', 2, 255),
         'details' => textField($body, 'details', 10, 2500),
         'applicationUrl' => webUrl($body, 'applicationUrl', false),
+        'imageUrl' => webUrl($body, 'imageUrl', false),
     ];
 
     $prize = filter_var($body['prize'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 4294967295]]);
@@ -95,23 +96,64 @@ function handleCompanyRequest(PDO $db, string $method, string $path): never
         $posts->execute([$user['id']]);
         $applications = [];
         if ($profile['status'] === 'approved') {
-            $query = $db->prepare("SELECT a.id, c.title, u.name, a.portfolio_url, a.motivation, a.status, a.created_at
+            $query = $db->prepare("SELECT a.id, a.challenge_id, c.title, u.name, a.portfolio_url, a.motivation, a.status, a.created_at, p.project_url, p.description AS project_description, p.file_name, p.updated_at AS project_updated_at
                 FROM company_submissions s JOIN challenges c ON s.published_id = c.id
                 JOIN applications a ON a.challenge_id = c.id JOIN users u ON a.user_id = u.id
+                LEFT JOIN project_submissions p ON p.application_id = a.id
                 WHERE s.company_id = ? AND s.kind = 'challenge' AND s.status = 'approved' ORDER BY a.id DESC");
             $query->execute([$user['id']]);
             $applications = $query->fetchAll();
         }
         respond(['profile' => $profile, 'posts' => $posts->fetchAll(), 'applications' => $applications]);
     }
+    if ($method === 'POST' && preg_match('#^/api/company/applications/(\d+)/winner$#', $path, $matches)) {
+        if ($profile['status'] !== 'approved') respond(['error' => 'An approved company account is required.'], 403);
+        $db->beginTransaction();
+        $query = $db->prepare("SELECT s.published_id FROM company_submissions s JOIN applications a ON a.challenge_id = s.published_id WHERE s.company_id = ? AND s.kind = 'challenge' AND s.status = 'approved' AND a.id = ? FOR UPDATE");
+        $query->execute([$user['id'], (int) $matches[1]]);
+        $challengeId = $query->fetchColumn();
+        if (!$challengeId) { $db->rollBack(); respond(['error' => 'Application not found.'], 404); }
+        $query = $db->prepare('SELECT application_id FROM project_submissions WHERE application_id = ?');
+        $query->execute([(int) $matches[1]]);
+        if (!$query->fetch()) { $db->rollBack(); respond(['error' => 'This applicant must submit a project before being selected as winner.'], 409); }
+        $query = $db->prepare("SELECT id FROM applications WHERE challenge_id = ? AND status = 'winner' FOR UPDATE");
+        $query->execute([$challengeId]);
+        if ($query->fetch()) { $db->rollBack(); respond(['error' => 'A winner has already been announced for this challenge.'], 409); }
+        $query = $db->prepare('UPDATE challenges SET deadline = LEAST(deadline, NOW()) WHERE id = ?');
+        $query->execute([$challengeId]);
+        $query = $db->prepare("UPDATE applications SET status = 'winner' WHERE id = ? AND challenge_id = ?");
+        $query->execute([(int) $matches[1], $challengeId]);
+        $db->commit();
+        respond(['message' => 'Winner announced. Applications for this challenge are now closed.']);
+    }
     if ($method === 'POST' && $path === '/api/company/submissions') {
         if ($profile['status'] !== 'approved') respond(['error' => 'Your company needs admin approval before submitting posts.'], 403);
-        $body = requestBody();
+        $multipart = str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/form-data');
+        $body = $multipart ? $_POST : requestBody();
+        $image = null;
+        if ($multipart && isset($_FILES['poster']) && $_FILES['poster']['error'] !== UPLOAD_ERR_NO_FILE) {
+            $file = $_FILES['poster'];
+            if (!is_int($file['error']) || $file['error'] !== UPLOAD_ERR_OK || $file['size'] > 5 * 1024 * 1024 || !is_uploaded_file($file['tmp_name'])) respond(['error' => 'Choose an image smaller than 5 MB.'], 422);
+            $info = @getimagesize($file['tmp_name']);
+            if (!$info || !in_array($info['mime'], ['image/jpeg', 'image/png', 'image/webp'], true) || $info[0] > 8000 || $info[1] > 8000) respond(['error' => 'Choose a JPG, PNG, or WebP image up to 8000 pixels per side.'], 422);
+            $image = ['mime' => $info['mime'], 'data' => file_get_contents($file['tmp_name'])];
+        }
         $kind = $body['kind'] ?? '';
         if (!in_array($kind, ['challenge', 'offer'], true)) respond(['error' => 'Choose Challenge or Info Offer.'], 422);
         $payload = submissionPayload($body, $kind);
+        if ($image && $kind !== 'offer') respond(['error' => 'Posters are supported for Info Offers only.'], 422);
+        $db->beginTransaction();
         $insert = $db->prepare('INSERT INTO company_submissions (company_id, kind, payload) VALUES (?, ?, ?)');
         $insert->execute([$user['id'], $kind, json_encode($payload, JSON_THROW_ON_ERROR)]);
+        $submissionId = (int) $db->lastInsertId();
+        if ($image) {
+            $insert = $db->prepare('INSERT INTO offer_images (submission_id, mime, image_data) VALUES (?, ?, ?)');
+            $insert->execute([$submissionId, $image['mime'], $image['data']]);
+            $payload['imageUrl'] = '/api/offer-images/' . $submissionId;
+            $update = $db->prepare('UPDATE company_submissions SET payload = ? WHERE id = ?');
+            $update->execute([json_encode($payload, JSON_THROW_ON_ERROR), $submissionId]);
+        }
+        $db->commit();
         respond(['message' => 'Submitted for admin review.'], 201);
     }
     if ($method === 'POST' && preg_match('#^/api/company/submissions/(\d+)/delete$#', $path, $matches)) {
@@ -187,7 +229,7 @@ function publishCompanyPost(PDO $db, array $post, array $payload): int
         $query->execute([$payload['title'], $payload['category'], $post['company_name'], $payload['requirements'], $payload['prize'], $payload['description'], json_encode($payload['deliverables'], JSON_THROW_ON_ERROR), json_encode($payload['skills'], JSON_THROW_ON_ERROR), $payload['deadline'] . ' 23:59:59']);
     } else {
         $query = $db->prepare('INSERT INTO events (title, category, date_label, description, location, details, metadata, published) VALUES (?, ?, ?, ?, ?, ?, ?, 1)');
-        $metadata = json_encode(['endDate' => $payload['date'], 'applicationUrl' => $payload['applicationUrl']], JSON_THROW_ON_ERROR);
+        $metadata = json_encode(['endDate' => $payload['date'], 'applicationUrl' => $payload['applicationUrl'], 'imageUrl' => $payload['imageUrl'] ?? null], JSON_THROW_ON_ERROR);
         $details = 'Organised by' . "\n" . $post['company_name'] . "\n\n" . 'About this offer' . "\n" . $payload['details'];
         $query->execute([$payload['title'], $payload['category'], $payload['date'], $payload['description'], $payload['location'], $details, $metadata]);
     }

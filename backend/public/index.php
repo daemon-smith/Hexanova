@@ -3,6 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/migrate.php';
 require dirname(__DIR__) . '/companies.php';
+require dirname(__DIR__) . '/projects.php';
 
 try {
     startSession();
@@ -20,8 +21,30 @@ try {
     if (!in_array($method, ['GET', 'POST'], true)) respond(['error' => 'Method not allowed.'], 405);
     if ($method === 'POST') verifyCsrf();
     $db = database();
+    handleProjectRequest($db, $method, $path);
 
-    if ($method === 'GET' && $path === '/api/health') respond(['status' => 'ok', 'database' => 'connected', 'features' => ['company_post_deletion', 'admin_post_deletion']]);
+    if ($method === 'GET' && preg_match('#^/api/offer-images/(\d+)$#', $path, $matches)) {
+        $query = $db->prepare('SELECT i.mime, i.image_data, s.company_id, s.status FROM offer_images i JOIN company_submissions s ON s.id = i.submission_id WHERE i.submission_id = ?');
+        $query->execute([(int) $matches[1]]);
+        $poster = $query->fetch();
+        if (!$poster) respond(['error' => 'Image not found.'], 404);
+        if ($poster['status'] !== 'approved') {
+            $viewer = requireUser();
+            if ($viewer['role'] !== 'admin' && (int) $viewer['id'] !== (int) $poster['company_id']) respond(['error' => 'Image not found.'], 404);
+        }
+        header('Content-Type: ' . $poster['mime']);
+        header('X-Content-Type-Options: nosniff');
+        header("Content-Security-Policy: default-src 'none'; sandbox");
+        header('Cache-Control: private, no-store');
+        echo $poster['image_data'];
+        exit;
+    }
+
+    if ($method === 'GET' && $path === '/api/health') {
+        $db->query('SELECT application_id FROM project_submissions LIMIT 0');
+        $db->query('SELECT submission_id FROM offer_images LIMIT 0');
+        respond(['status' => 'ok', 'database' => 'connected', 'features' => ['company_post_deletion', 'admin_post_deletion', 'project_submissions', 'winner_announcements', 'poster_uploads_5mb', 'member_only_participation']]);
+    }
 
     if ($method === 'GET' && $path === '/api/challenges') {
         $rows = $db->query('SELECT id, title, category, company, requirements, prize, description, deliverables, skills, deadline, GREATEST(1, DATEDIFF(deadline, NOW())) AS daysLeft FROM challenges WHERE deadline > NOW() ORDER BY id')->fetchAll();
@@ -32,6 +55,9 @@ try {
         respond(['challenges' => $rows]);
     }
 
+    if ($method === 'GET' && $path === '/api/winners') {
+        respond(['winners' => $db->query("SELECT c.id, c.title, c.company, u.name AS winner FROM applications a JOIN challenges c ON c.id = a.challenge_id JOIN users u ON u.id = a.user_id WHERE a.status = 'winner' ORDER BY c.id DESC")->fetchAll()]);
+    }
     if ($method === 'GET' && $path === '/api/events') {
         respond(['events' => eventRows($db)]);
     }
@@ -122,10 +148,12 @@ try {
     }
 
     if ($method === 'POST' && preg_match('#^/api/challenges/(\d+)/applications$#', $path, $matches)) {
-        $user = requireUser(); $body = requestBody();
+        $user = requireUser();
+        if ($user['role'] !== 'member') respond(['error' => 'Only member accounts can participate in Skill Challenges.'], 403);
+        $body = requestBody();
         $portfolio = textField($body, 'portfolioUrl', 8, 2048);
         if (!filter_var($portfolio, FILTER_VALIDATE_URL) || !in_array(strtolower(parse_url($portfolio, PHP_URL_SCHEME) ?? ''), ['https', 'http'], true)) respond(['error' => 'Use a valid http or https portfolio URL.'], 422);
-        $motivation = textField($body, 'motivation', 30, 2000);
+        $motivation = textField($body, 'motivation', 20, 2000);
         $select = $db->prepare('SELECT id, deadline > NOW() AS is_open FROM challenges WHERE id = ?');
         $select->execute([(int) $matches[1]]); $challenge = $select->fetch();
         if (!$challenge) respond(['error' => 'Challenge not found.'], 404);
@@ -154,7 +182,7 @@ try {
 
     if ($method === 'GET' && $path === '/api/me/activity') {
         $user = requireUser();
-        $applications = $db->prepare('SELECT a.id, c.title, a.status, a.created_at FROM applications a JOIN challenges c ON c.id = a.challenge_id WHERE a.user_id = ? ORDER BY a.created_at DESC');
+        $applications = $db->prepare('SELECT a.id, c.title, c.deadline, c.deadline > NOW() AS can_submit, a.status, a.created_at, p.project_url, p.description AS project_description, p.file_name, p.updated_at AS project_updated_at FROM applications a JOIN challenges c ON c.id = a.challenge_id LEFT JOIN project_submissions p ON p.application_id = a.id WHERE a.user_id = ? ORDER BY a.created_at DESC');
         $applications->execute([$user['id']]);
         $events = $db->prepare('SELECT e.id, e.title, e.date_label AS date FROM event_registrations r JOIN events e ON e.id = r.event_id WHERE r.user_id = ? ORDER BY r.created_at DESC');
         $events->execute([$user['id']]);

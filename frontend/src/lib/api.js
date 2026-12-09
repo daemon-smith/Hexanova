@@ -6,8 +6,8 @@ export async function api(path, { method = 'GET', body } = {}) {
     response = await fetch(`/api${path}`, {
     method,
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', ...(method !== 'GET' ? { 'X-CSRF-Token': csrf } : {}) },
-    ...(body ? { body: JSON.stringify(body) } : {}),
+    headers: { ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }), ...(method !== 'GET' ? { 'X-CSRF-Token': csrf } : {}) },
+    ...(body ? { body: body instanceof FormData ? body : JSON.stringify(body) } : {}),
     });
   } catch {
     throw new Error('Cannot connect to SkillUp. Check your connection and try again.');

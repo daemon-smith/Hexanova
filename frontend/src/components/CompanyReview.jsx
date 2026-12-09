@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import OfferPoster from './OfferPoster.jsx';
 
 const fieldNames = {
+  imageUrl: 'Announcement image URL',
   category: 'Category', description: 'Description', requirements: 'Requirements',
   prize: 'Prize pool (MMK)', deadline: 'Application deadline', deliverables: 'Deliverables',
   skills: 'Skills', date: 'Event date', location: 'Location', details: 'Offer details', applicationUrl: 'Registration URL',
@@ -63,6 +65,7 @@ export default function CompanyReview({ onPublished }) {
         {!queue.posts.length && <p className="text-sm text-muted">No posts waiting for review.</p>}
         {queue.posts.map((post) => <article key={post.id} className="rounded-xl bg-canvas p-4">
           <h4 className="font-medium">{post.payload.title}</h4>
+          {post.kind === 'offer' && post.payload.imageUrl && <OfferPoster event={post.payload} />}
           <p className="mt-1 text-sm text-muted">{post.company_name} · {post.kind === 'challenge' ? 'Skill Challenge' : 'Info Offer'}</p>
           <dl className="mt-3 grid gap-2 text-sm">
             {Object.entries(fieldNames).filter(([key]) => post.payload[key] != null).map(([key, label]) => <div key={key}>

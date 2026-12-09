@@ -4,6 +4,7 @@ RUN docker-php-ext-install pdo_mysql \
     && a2enmod rewrite
 
 COPY . /var/www/html/
+RUN printf 'upload_max_filesize=5M\npost_max_size=6M\n' > /usr/local/etc/php/conf.d/uploads.ini
 
 ENV APACHE_DOCUMENT_ROOT=/var/www/html/public
 

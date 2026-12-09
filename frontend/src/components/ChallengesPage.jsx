@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { api } from '../lib/api.js';
 import Icon from './Icon.jsx';
 import { formatPrize } from '../lib/catalog.js';
 
@@ -6,10 +7,22 @@ const categories = ['All Briefs', 'UI/UX Design', 'Frontend & Web', 'System and 
 
 export default function ChallengesPage({ challenges, onOpen }) {
   const [category, setCategory] = useState('All Briefs');
+  const [winners, setWinners] = useState([]);
+  const [winnerError, setWinnerError] = useState('');
+  useEffect(() => {
+    let active = true;
+    api('/winners').then((data) => { if (active) setWinners(data.winners); })
+      .catch(() => { if (active) setWinnerError('Winner announcements could not be loaded. Please refresh to try again.'); });
+    return () => { active = false; };
+  }, []);
   const visible = challenges.filter((item) => category === 'All Briefs' || item.category === category);
   const ranked = [...challenges].sort((a, b) => b.prize - a.prize || a.daysLeft - b.daysLeft);
   return <div className="briefs-page page-container">
     <h1 className="section-title">{challenges.length} Active Skill Challenges</h1>
+    <section className="my-8" aria-label="Winner announcements">
+      <h2 className="text-xl font-semibold">Winner announcements</h2>
+      {winnerError ? <p className="mt-3 text-sm text-muted" role="status">{winnerError}</p> : winners.length ? <div className="mt-4 grid gap-4 sm:grid-cols-2">{winners.map((item) => <article key={item.id} className="rounded-2xl bg-white p-6"><p className="font-semibold text-brown">Winner: {item.winner}</p><h3 className="mt-2 font-medium">{item.title}</h3><p className="mt-2 text-sm text-muted">{item.company}</p></article>)}</div> : <p className="mt-3 text-sm text-muted">No winners announced yet.</p>}
+    </section>
     <p className="briefs-intro">Explore reviewed company briefs, compare prize pools, and find projects that match your skills.</p>
     <div className="briefs-filters" role="group" aria-label="Challenge category">{categories.map((item) => <button key={item} className={`filter-tab ${category === item ? 'active' : ''}`} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
     <div className="briefs-layout">
