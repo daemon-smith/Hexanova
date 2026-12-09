@@ -114,6 +114,26 @@ function handleCompanyRequest(PDO $db, string $method, string $path): never
         $insert->execute([$user['id'], $kind, json_encode($payload, JSON_THROW_ON_ERROR)]);
         respond(['message' => 'Submitted for admin review.'], 201);
     }
+    if ($method === 'POST' && preg_match('#^/api/company/submissions/(\d+)/delete$#', $path, $matches)) {
+        $db->beginTransaction();
+        $query = $db->prepare('SELECT kind, published_id FROM company_submissions WHERE id = ? AND company_id = ? FOR UPDATE');
+        $query->execute([(int) $matches[1], $user['id']]);
+        $post = $query->fetch();
+        if (!$post) {
+            $db->rollBack();
+            respond(['error' => 'Post not found.'], 404);
+        }
+        if ($post['published_id'] !== null) {
+            $table = $post['kind'] === 'challenge' ? 'challenges' : 'events';
+            // Related applications or registrations are removed by foreign-key cascades.
+            $query = $db->prepare("DELETE FROM $table WHERE id = ?");
+            $query->execute([$post['published_id']]);
+        }
+        $query = $db->prepare('DELETE FROM company_submissions WHERE id = ? AND company_id = ?');
+        $query->execute([(int) $matches[1], $user['id']]);
+        $db->commit();
+        respond(['message' => 'Post permanently deleted.']);
+    }
     respond(['error' => 'Endpoint not found.'], 404);
 }
 

@@ -74,4 +74,50 @@ assert.ok(!events.some((row) => row.title === `${offer.title} rejected`));
 await member(`/challenges/${live.id}/applications`, 201, { portfolioUrl: 'https://example.com/work', motivation: 'I would like to contribute my frontend experience to the company.' });
 assert.equal((await company('/company/dashboard', 200)).applications[0].title, challenge.title);
 assert.equal((await otherCompany('/company/dashboard', 200)).applications.length, 0);
-console.log('Company signup, permissions, moderation, publication, and applicant isolation passed.');
+await company('/company/submissions', 201, { ...offer, title: `${offer.title} pending deletion` });
+const ownPosts = (await company('/company/dashboard', 200)).posts;
+const pending = ownPosts.find((row) => row.title === `${offer.title} pending deletion`);
+const deletePath = (id) => `/company/submissions/${id}/delete`;
+await guest(deletePath(pending.id), 401, {});
+await member(deletePath(pending.id), 403, {});
+await otherCompany(deletePath(pending.id), 404, {});
+assert.ok((await company('/company/dashboard', 200)).posts.some((row) => row.id === pending.id));
+for (const post of ownPosts) {
+  await company(deletePath(post.id), 200, {});
+  await company(deletePath(post.id), 404, {});
+  await admin(`/admin/company-review/posts/${post.id}`, 409, { decision: 'approved' });
+}
+const deleted = await company('/company/dashboard', 200);
+assert.equal(deleted.posts.length, 0);
+assert.equal(deleted.applications.length, 0);
+assert.ok(!(await guest('/challenges', 200)).challenges.some((row) => row.title === challenge.title));
+assert.ok(!(await guest('/events', 200)).events.some((row) => row.title === offer.title));
+console.log('Company signup, permissions, moderation, publication, applicant isolation, and post deletion passed.');
+
+await member('/admin/challenges', 403);
+for (const submission of [challenge, offer]) {
+  await company('/company/submissions', 201, submission);
+  const post = (await company('/company/dashboard', 200)).posts[0];
+  await admin(`/admin/company-review/posts/${post.id}`, 200, { decision: 'approved' });
+  const published = (await company('/company/dashboard', 200)).posts[0];
+  const resource = submission.kind === 'challenge' ? 'challenges' : 'events';
+  const path = `/admin/${resource}/${published.published_id}/delete`;
+  assert.ok((await admin(`/admin/${resource}`, 200))[resource].some((row) => Number(row.id) === Number(published.published_id)));
+  if (resource === 'challenges') {
+    await member(`/challenges/${published.published_id}/applications`, 201, { portfolioUrl: 'https://example.com/work', motivation: 'I would like to contribute my frontend experience to the company.' });
+  } else {
+    await member(`/events/${published.published_id}/registrations`, 201, {});
+  }
+  await guest(path, 401, {});
+  await member(path, 403, {});
+  await company(path, 403, {});
+  await admin(path, 200, {});
+  await admin(path, 404, {});
+  assert.ok(!(await guest(`/${resource}`, 200))[resource].some((row) => Number(row.id) === Number(published.published_id)));
+  assert.ok(!(await company('/company/dashboard', 200)).posts.some((row) => Number(row.id) === Number(post.id)));
+}
+assert.equal((await company('/company/dashboard', 200)).applications.length, 0);
+const activity = await member('/me/activity', 200);
+assert.equal(activity.applications.length, 0);
+assert.equal(activity.events.length, 0);
+console.log('Admin post deletion, permissions, submission cleanup, and related activity cleanup passed.');

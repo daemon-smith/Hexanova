@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
+import Modal from './Modal.jsx';
 
 const challengeCategories = ['UI/UX Design', 'Frontend & Web', 'System and Backend', 'Full Stack'];
 const offerCategories = ['Hackathons', 'Events', 'Webinars'];
@@ -44,12 +45,29 @@ function PostForm({ kind, onSubmitted }) {
   </form>;
 }
 
-export default function CompanyDashboard() {
+export default function CompanyDashboard({ onDeleted }) {
   const [dashboard, setDashboard] = useState(null);
   const [kind, setKind] = useState('challenge');
   const [formVersion, setFormVersion] = useState(0);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [deleting, setDeleting] = useState(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  async function deletePost() {
+    setDeleteBusy(true); setDeleteError('');
+    try {
+      const result = await api(`/company/submissions/${deleting.id}/delete`, { method: 'POST' });
+      setDeleting(null); setNotice(result.message);
+      try {
+        setDashboard(await api('/company/dashboard'));
+        await onDeleted?.();
+        setError('');
+      } catch { setError('The post was deleted. Refresh to update your listings.'); }
+    } catch (err) { setDeleteError(err.message); }
+    finally { setDeleteBusy(false); }
+  }
 
   useEffect(() => {
     let active = true;
@@ -86,7 +104,7 @@ export default function CompanyDashboard() {
         <section className="grid gap-3">
           <h3 className="text-xl font-semibold">Your submissions</h3>
           {!dashboard.posts.length && <p className="text-sm text-muted">No submissions yet.</p>}
-          {dashboard.posts.map((post) => <div key={post.id} className="rounded-xl bg-canvas p-4"><p className="font-medium break-words">{post.title}</p><p className="mt-1 text-sm text-muted">{post.kind === 'challenge' ? 'Skill Challenge' : 'Info Offer'} · {post.status === 'approved' ? 'Published' : approvalLabels[post.status]}</p></div>)}
+          {dashboard.posts.map((post) => <div key={post.id} className="rounded-xl bg-canvas p-4"><p className="font-medium break-words">{post.title}</p><p className="mt-1 text-sm text-muted">{post.kind === 'challenge' ? 'Skill Challenge' : 'Info Offer'} · {post.status === 'approved' ? 'Published' : approvalLabels[post.status]}</p><button className="mt-3 text-sm text-red-700 underline underline-offset-4" onClick={() => { setDeleting(post); setDeleteError(''); }}>Delete post<span className="sr-only">: {post.title}</span></button></div>)}
         </section>
         <section className="grid gap-3">
           <h3 className="text-xl font-semibold">Challenge applications</h3>
@@ -99,5 +117,10 @@ export default function CompanyDashboard() {
         </section>
       </>}
     </>}
+    {deleting && <Modal title="Permanently delete post?" onClose={() => { if (!deleteBusy) setDeleting(null); }}>
+      <p className="mt-5 text-sm leading-relaxed text-muted">This will permanently delete “{deleting.title}”{deleting.status === 'approved' ? ` from the public listings, along with all related ${deleting.kind === 'challenge' ? 'applications' : 'registrations'}` : ' from your submissions'}. This cannot be undone.</p>
+      {deleteError && <p role="alert" className="error-message mt-4">{deleteError}</p>}
+      <div className="mt-5 flex flex-wrap gap-3"><button className="rounded-full bg-red-700 px-5 py-3 text-sm text-white" disabled={deleteBusy} onClick={deletePost}>{deleteBusy ? 'Deleting...' : 'Permanently delete'}</button><button className="button-secondary" disabled={deleteBusy} onClick={() => setDeleting(null)}>Cancel</button></div>
+    </Modal>}
   </section>;
 }

@@ -23,6 +23,10 @@ A responsive recreation of the supplied SkillUp homepage, built with **React, Ja
 
 ## Run locally
 
+`npm run dev` connects the local frontend to the same Railway API configured for Vercel. Local and live sites share accounts, posts, and database changes. Sign in separately on each site. A local PHP server is not required for this mode. Restart Vite after changing its proxy configuration.
+
+To use an isolated local PHP backend instead, set `$env:API_PROXY_TARGET = 'http://127.0.0.1:8000'` in PowerShell before running `npm run dev`, and follow the database setup below. Remove that override with `Remove-Item Env:API_PROXY_TARGET` to return to Railway.
+
 Requirements: Node.js 20+, PHP 8.1+ with `pdo_mysql` and `mbstring`, and MySQL 8.0+. No Composer dependencies are required.
 
 1. Install frontend dependencies:

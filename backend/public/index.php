@@ -21,7 +21,7 @@ try {
     if ($method === 'POST') verifyCsrf();
     $db = database();
 
-    if ($method === 'GET' && $path === '/api/health') respond(['status' => 'ok', 'database' => 'connected']);
+    if ($method === 'GET' && $path === '/api/health') respond(['status' => 'ok', 'database' => 'connected', 'features' => ['company_post_deletion', 'admin_post_deletion']]);
 
     if ($method === 'GET' && $path === '/api/challenges') {
         $rows = $db->query('SELECT id, title, category, company, requirements, prize, description, deliverables, skills, deadline, GREATEST(1, DATEDIFF(deadline, NOW())) AS daysLeft FROM challenges WHERE deadline > NOW() ORDER BY id')->fetchAll();
@@ -64,6 +64,31 @@ try {
     if (str_starts_with($path, '/api/admin/')) {
         $admin = requireAdmin($db);
         handleCompanyReview($db, $method, $path);
+        if ($method === 'GET' && $path === '/api/admin/challenges') {
+            respond(['challenges' => $db->query('SELECT id, title, category, company, deadline FROM challenges ORDER BY id DESC')->fetchAll()]);
+        }
+        if ($method === 'POST' && preg_match('#^/api/admin/(challenges|events)/(\d+)/delete$#', $path, $matches)) {
+            $table = $matches[1];
+            $kind = $table === 'challenges' ? 'challenge' : 'offer';
+            $id = (int) $matches[2];
+            $db->beginTransaction();
+            // Lock submissions first, matching company deletion's lock order.
+            $query = $db->prepare('SELECT id FROM company_submissions WHERE kind = ? AND published_id = ? FOR UPDATE');
+            $query->execute([$kind, $id]);
+            $query->fetchAll();
+            $query = $db->prepare("SELECT id FROM $table WHERE id = ? FOR UPDATE");
+            $query->execute([$id]);
+            if (!$query->fetch()) {
+                $db->rollBack();
+                respond(['error' => 'Post not found.'], 404);
+            }
+            $query = $db->prepare('DELETE FROM company_submissions WHERE kind = ? AND published_id = ?');
+            $query->execute([$kind, $id]);
+            $query = $db->prepare("DELETE FROM $table WHERE id = ?");
+            $query->execute([$id]);
+            $db->commit();
+            respond(['message' => 'Post permanently deleted.']);
+        }
         if ($method === 'POST' && preg_match('#^/api/admin/users/(\d+)/delete$#', $path, $matches)) {
             $id = (int) $matches[1];
             if ($id === (int) $admin['id']) respond(['error' => 'You cannot delete your own account.'], 409);

@@ -172,7 +172,7 @@ export default function App() {
         <h1 className="section-title">Your Dashboard</h1>
         {connection === 'loading' ? <p className="mt-6">Loading your account...</p> : user ? <>
           <div className="mt-6 rounded-3xl bg-white p-6 sm:p-8"><AccountPanel key={user.id} user={user} onLogout={() => { setUser(null); window.location.hash = '#home'; }} /></div>
-          {user.role === 'company' && <CompanyDashboard key={user.id} />}
+          {user.role === 'company' && <CompanyDashboard key={user.id} onDeleted={refreshListings} />}
           {user.role === 'admin' && <AdminPanel currentUserId={user.id} onPublished={refreshListings} />}
         </> : <div className="mt-6 rounded-3xl bg-white p-8"><p>Sign in to view your applications and account.</p><button className="button-primary mt-5" onClick={() => openModal({ type: 'auth' })}>Sign in</button></div>}
       </div> : isChallengePage ? <ChallengesPage challenges={challenges} onOpen={(item) => openModal({ type: 'challenge', item })} /> : isInfoPage ? <InfoOfferPage events={events} onOpen={(item) => openModal({ type: 'event', item })} /> : <>
