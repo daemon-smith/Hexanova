@@ -181,7 +181,7 @@ export default function App() {
       </div> : isChallengePage ? <ChallengesPage challenges={challenges} onOpen={(item) => openModal({ type: 'challenge', item })} /> : isInfoPage ? <InfoOfferPage events={events} onOpen={(item) => openModal({ type: 'event', item })} /> : <>
       <section id="home" className="hero page-container">
         <div className="hero-content">
-          <div className="hero-badges"><span className="hero-badge peach-badge">Verified Companies & Prize Pools</span><span className="hero-badge lilac-badge">Recommendation Letters</span></div>
+          <div className="hero-badges"><span className="hero-badge peach-badge">Verified Companies & Prize Pools</span></div>
           <h1>Where real company<br className="hidden sm:block" /> projects meet proven talent.</h1>
           <p className="hero-description">Companies post reviewed challenges with clear requirements and listed prize pools. Explore company projects alongside curated hackathons, engineering events, and webinars.</p>
           <a className="button-primary hero-cta" href="#skill-challenges">Explore Challenges</a>
