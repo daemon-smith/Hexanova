@@ -160,7 +160,7 @@ export default function App() {
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header page-container">
       <div className="nav-shell">
-        <a className="flex items-center gap-3" href="#home" aria-label="SkillUp home"><img src="/favicon.svg" width="52" height="52" alt="" /><span className="text-2xl font-semibold tracking-tight">SkillUp</span></a>
+        <a className="flex items-center gap-3" href="#home" aria-label="SkillUp home"><span className="brand-logo"><img src="/logo.jpg" width="52" height="52" alt="" /></span><span className="text-2xl font-semibold tracking-tight">SkillUp</span></a>
         <nav aria-label="Main navigation" className={`desktop-nav ${isChallengePage ? 'challenge-nav-active' : isInfoPage ? 'info-nav-active' : ''}`}><a href="#how-it-works">How It Works</a><a href="#skill-challenges">Skill Challenges</a><a href="#info-offer">Info Offer</a></nav>
         <div className="flex items-center gap-3 sm:gap-6"><button className="signin-button" onClick={() => user ? (window.location.hash = '#dashboard') : openModal({ type: 'auth' })}>{user ? <><Icon name="user" width="17" height="17" /><span className="max-w-24 truncate">Dashboard</span></> : 'Sign In'}</button><a className="button-primary nav-challenge" href="#skill-challenges">Challenge</a><button className="icon-button mobile-menu-button" aria-label={mobileMenu ? 'Close navigation' : 'Open navigation'} aria-expanded={mobileMenu} aria-controls="mobile-navigation" onClick={() => setMobileMenu(!mobileMenu)}><Icon name={mobileMenu ? 'close' : 'menu'} /></button></div>
       </div>
