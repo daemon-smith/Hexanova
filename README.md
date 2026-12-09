@@ -124,12 +124,14 @@ All paths are relative to `/api`. Responses are JSON. Fetch `/session` first to 
 | GET | `/session` | User and CSRF token |
 | GET | `/challenges` | Open challenges |
 | GET | `/events` | Event catalog |
-| POST | `/auth/register` | `{ name, email, password }` |
+| POST | `/auth/register` | `{ name, email, password }` for members. Company signup adds `{ accountType: "company", companyName, website }`. |
 | POST | `/auth/login` | `{ email, password }` |
 | POST | `/auth/logout` | End authenticated session |
 | POST | `/challenges/{id}/applications` | `{ portfolioUrl, motivation }` |
 | POST | `/events/{id}/registrations` | Register interest |
 | GET | `/me/activity` | Current user's applications and events |
+
+Companies can sign up and see their verification status in **Company Dashboard**. Admins verify company profiles and review submissions from **Dashboard → Administration → Company review**. Approval publishes the submission to Skill Challenges or Info Offer. Companies can review applications to their own published challenges from their dashboard.
 
 ## Verification
 
@@ -145,6 +147,8 @@ npm run test:api
 ```
 
 `API_TEST_URL` can point the test runner at another local API address. Coverage includes session cookies, CSRF rejection, registration/login/logout, invalid input, application and event persistence, duplicates, account isolation, and rate limiting.
+
+`npm run test:company` checks company registration, admin approval, post moderation, and application visibility. Use a fresh disposable `DB_NAME` beginning with `skillup_` and containing `test`. Point `API_TEST_URL` at the matching local API (default `http://127.0.0.1:8017/api`).
 
 ## Hosting
 

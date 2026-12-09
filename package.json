@@ -11,6 +11,7 @@
     "db:setup": "node scripts/php.mjs backend/setup.php",
     "test": "node --test tests/catalog.test.js",
     "test:api": "node scripts/test-api.mjs",
+    "test:company": "node scripts/test-company-api.mjs",
     "admin:grant": "node scripts/php.mjs backend/admin.php"
   },
   "dependencies": {

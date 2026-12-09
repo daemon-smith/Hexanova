@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+
+// Run against a disposable database and a local PHP API using that same database.
+assert.match(process.env.DB_NAME ?? '', /^skillup_.*test/, 'Set DB_NAME to a disposable SkillUp test database.');
+const base = new URL(process.env.API_TEST_URL || 'http://127.0.0.1:8017/api');
+assert.ok(['localhost', '127.0.0.1'].includes(base.hostname), 'This test creates accounts and publishes posts. Use a local API.');
+
+function client() {
+  let cookie = '';
+  let csrf = '';
+  return async (path, status, body) => {
+    const response = await fetch(`${base}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: { Cookie: cookie, 'X-CSRF-Token': csrf, 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await response.json();
+    assert.equal(response.status, status, `${path}: ${JSON.stringify(data)}`);
+    csrf = data.csrf ?? csrf;
+    cookie = response.headers.get('set-cookie')?.split(';')[0] ?? cookie;
+    return data;
+  };
+}
+
+const stamp = Date.now();
+const account = (prefix) => ({ name: 'Test User', email: `${prefix}-${stamp}@example.com`, password: 'company-test-password' });
+const admin = client(), member = client(), company = client(), otherCompany = client(), guest = client();
+for (const actor of [admin, member, company, otherCompany, guest]) await actor('/session', 200);
+
+await guest('/auth/register', 422, { ...account('forged-admin'), accountType: 'admin' });
+const adminAccount = account('admin');
+await admin('/auth/register', 201, adminAccount);
+const grant = spawnSync(process.execPath, ['scripts/php.mjs', 'backend/admin.php', adminAccount.email], { encoding: 'utf8' });
+assert.equal(grant.status, 0, grant.stderr);
+await member('/auth/register', 201, account('member'));
+const profile = { accountType: 'company', companyName: 'Test Company', website: 'https://example.com' };
+const first = await company('/auth/register', 201, { ...account('company'), ...profile });
+const second = await otherCompany('/auth/register', 201, { ...account('other'), ...profile, companyName: 'Other Company' });
+assert.equal(first.user.role, 'company');
+assert.equal((await company('/company/dashboard', 200)).profile.status, 'pending');
+await company('/company/submissions', 403, {});
+await member('/company/dashboard', 403);
+await company('/admin/company-review', 403);
+await member(`/admin/company-review/companies/${first.user.id}`, 403, { decision: 'approved' });
+const review = await admin('/admin/company-review', 200);
+assert.ok(review.companies.some((item) => Number(item.user_id) === Number(first.user.id)));
+for (const registration of [first, second]) {
+  await admin(`/admin/company-review/companies/${registration.user.id}`, 200, { decision: 'approved' });
+}
+
+const future = new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10);
+const challenge = { kind: 'challenge', title: `Company challenge ${stamp}`, category: 'Frontend & Web', description: 'Build a responsive company dashboard.', prize: '50000', requirements: 'React', deadline: future, skills: 'React\nCSS', deliverables: 'Working demo' };
+const offer = { kind: 'offer', title: `Company event ${stamp}`, category: 'Events', description: 'Learn about building a company dashboard.', date: future, location: 'Online', details: 'The session includes a working demo.', applicationUrl: 'https://example.com/register' };
+await company('/company/submissions', 422, { ...offer, applicationUrl: 'javascript:alert(1)' });
+await company('/company/submissions', 201, challenge);
+await company('/company/submissions', 201, offer);
+await company('/company/submissions', 201, { ...offer, title: `${offer.title} rejected` });
+assert.ok(!(await guest('/challenges', 200)).challenges.some((row) => row.title === challenge.title));
+assert.ok(!(await guest('/events', 200)).events.some((row) => row.title === offer.title));
+const { posts } = await admin('/admin/company-review', 200);
+for (const [submission, decision] of [[challenge, 'approved'], [offer, 'approved'], [{ title: `${offer.title} rejected` }, 'rejected']]) {
+  const post = posts.find((row) => row.payload.title === submission.title);
+  assert.ok(post);
+  await admin(`/admin/company-review/posts/${post.id}`, 200, { decision });
+  await admin(`/admin/company-review/posts/${post.id}`, 409, { decision });
+}
+
+const live = (await guest('/challenges', 200)).challenges.find((row) => row.title === challenge.title);
+assert.equal(live.company, profile.companyName);
+const { events } = await guest('/events', 200);
+assert.ok(events.some((row) => row.title === offer.title));
+assert.ok(!events.some((row) => row.title === `${offer.title} rejected`));
+await member(`/challenges/${live.id}/applications`, 201, { portfolioUrl: 'https://example.com/work', motivation: 'I would like to contribute my frontend experience to the company.' });
+assert.equal((await company('/company/dashboard', 200)).applications[0].title, challenge.title);
+assert.equal((await otherCompany('/company/dashboard', 200)).applications.length, 0);
+console.log('Company signup, permissions, moderation, publication, and applicant isolation passed.');

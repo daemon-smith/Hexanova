@@ -59,3 +59,24 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
     attempts INT UNSIGNED NOT NULL DEFAULT 0,
     window_started DATETIME NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS company_profiles (
+    user_id BIGINT UNSIGNED PRIMARY KEY,
+    company_name VARCHAR(150) NOT NULL,
+    website VARCHAR(2048) NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS company_submissions (
+    id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    company_id BIGINT UNSIGNED NOT NULL,
+    kind ENUM('challenge', 'offer') NOT NULL,
+    payload JSON NOT NULL,
+    status ENUM('pending', 'approved', 'rejected') NOT NULL DEFAULT 'pending',
+    published_id BIGINT UNSIGNED DEFAULT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    INDEX company_posts (company_id, id),
+    INDEX review_queue (status, id),
+    FOREIGN KEY (company_id) REFERENCES company_profiles(user_id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { api } from '../lib/api.js';
 import Modal from './Modal.jsx';
 import EventDetails from './EventDetails.jsx';
+import CompanyReview from './CompanyReview.jsx';
 
-export default function AdminPanel({ currentUserId }) {
+export default function AdminPanel({ currentUserId, onPublished }) {
   const [users, setUsers] = useState([]);
   const [events, setEvents] = useState([]);
   const [tab, setTab] = useState('offers');
@@ -31,10 +32,13 @@ export default function AdminPanel({ currentUserId }) {
   }, []);
   return <section className="mt-10 rounded-3xl bg-white p-6 sm:p-8">
     <h2 className="text-2xl font-semibold">Administration</h2>
-    <div className="my-5 flex flex-wrap gap-3"><button className="button-secondary" aria-pressed={tab === 'offers'} onClick={() => setTab('offers')}>View offers ({events.length})</button><button className="button-secondary" aria-pressed={tab === 'accounts'} onClick={() => setTab('accounts')}>Accounts ({users.length})</button></div>
+    <div className="my-5 flex flex-wrap gap-3"><button className="button-secondary" aria-pressed={tab === 'offers'} onClick={() => setTab('offers')}>View offers ({events.length})</button><button className="button-secondary" aria-pressed={tab === 'accounts'} onClick={() => setTab('accounts')}>Accounts ({users.length})</button><button className="button-secondary" aria-pressed={tab === 'review'} onClick={() => setTab('review')}>Company review</button></div>
     {error && <p className="error-message my-4" role="alert">{error}</p>}
     {notice && <p className="my-4 text-sm text-brown" role="status">{notice}</p>}
-    {loading ? <p className="mt-5">Loading...</p> : !error && (tab === 'offers' ? <>
+    {tab === 'review' ? <CompanyReview onPublished={async () => {
+      const [offers] = await Promise.all([api('/admin/events'), onPublished()]);
+      setEvents(offers.events);
+    }} /> : loading ? <p className="mt-5">Loading...</p> : !error && (tab === 'offers' ? <>
       <p className="mb-5 text-sm text-muted">Offer posts are available to view only.</p>
       <div className="grid gap-4">{events.map((event) => <article key={event.id} className="flex flex-wrap items-center justify-between gap-4 rounded-xl bg-canvas p-4"><div><h3 className="font-medium">{event.title}</h3><p className="mt-2 text-sm text-muted">{event.category} | {event.published ? 'Published' : 'Hidden'}</p></div><button className="button-secondary" onClick={() => setSelected(event)}>View details</button></article>)}</div>
       {!events.length && <p className="text-sm text-muted">No offers available.</p>}

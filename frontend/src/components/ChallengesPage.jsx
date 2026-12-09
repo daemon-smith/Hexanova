@@ -10,7 +10,7 @@ export default function ChallengesPage({ challenges, onOpen }) {
   const ranked = [...challenges].sort((a, b) => b.prize - a.prize || a.daysLeft - b.daysLeft);
   return <div className="briefs-page page-container">
     <h1 className="section-title">{challenges.length} Active Skill Challenges</h1>
-    <p className="briefs-intro">Compete on verified company briefs with escrow-protected prize pools,<br className="hidden md:block" /> continuation paths and official letters.</p>
+    <p className="briefs-intro">Explore reviewed company briefs, compare prize pools, and find projects that match your skills.</p>
     <div className="briefs-filters" role="group" aria-label="Challenge category">{categories.map((item) => <button key={item} className={`filter-tab ${category === item ? 'active' : ''}`} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}</div>
     <div className="briefs-layout">
       <div className="briefs-list" aria-live="polite">{visible.map((item) => <article className="brief-card" key={item.id}>

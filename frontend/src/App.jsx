@@ -1,4 +1,5 @@
 import AdminPanel from './components/AdminPanel.jsx';
+import CompanyDashboard from './components/CompanyDashboard.jsx';
 import InfoOfferPage from './components/InfoOfferPage.jsx';
 import EventDetails, { eventStatus } from './components/EventDetails.jsx';
 import ChallengesPage from './components/ChallengesPage.jsx';
@@ -58,6 +59,7 @@ function ParticipationForm({ challenge, onComplete }) {
   }
   return <form className="mt-6 grid gap-4 border-t border-line pt-6" onSubmit={submit}>
     <h3 className="font-semibold">Your application</h3>
+    <p className="text-sm text-muted">The challenge organiser can review your name, portfolio link, and application message.</p>
     <label className="field-label">Portfolio or project link<input name="portfolioUrl" type="url" placeholder="https://your-portfolio.com" required maxLength={2048} /></label>
     <label className="field-label">Tell the team about yourself<textarea name="motivation" rows={4} minLength={30} maxLength={2000} placeholder="Share your relevant experience and why this project interests you." required /><span className="text-xs font-normal text-muted">30–2,000 characters</span></label>
     {error && <p role="alert" className="error-message">{error}</p>}
@@ -135,6 +137,12 @@ export default function App() {
   const visibleChallenges = useMemo(() => filterChallenges(challenges, query), [challenges, query]);
   const visibleEvents = useMemo(() => filterEvents(events, category).slice(0, 3), [events, category]);
 
+  async function refreshListings() {
+    const [challengeData, eventData] = await Promise.all([api('/challenges'), api('/events')]);
+    setChallenges(challengeData.challenges);
+    setEvents(eventData.events);
+  }
+
   function openModal(next) { setActionError(''); setResumeModal(null); setModal(next); }
   function requireLogin() { setResumeModal(modal); setModal({ type: 'auth' }); }
   function authSuccess(nextUser) { setUser(nextUser); setModal(resumeModal); if (!resumeModal) window.location.hash = '#dashboard'; setResumeModal(null); setNotice(`Welcome, ${nextUser.name.split(' ')[0]}!`); }
@@ -164,14 +172,15 @@ export default function App() {
         <h1 className="section-title">Your Dashboard</h1>
         {connection === 'loading' ? <p className="mt-6">Loading your account...</p> : user ? <>
           <div className="mt-6 rounded-3xl bg-white p-6 sm:p-8"><AccountPanel key={user.id} user={user} onLogout={() => { setUser(null); window.location.hash = '#home'; }} /></div>
-          {user.role === 'admin' && <AdminPanel currentUserId={user.id} />}
+          {user.role === 'company' && <CompanyDashboard key={user.id} />}
+          {user.role === 'admin' && <AdminPanel currentUserId={user.id} onPublished={refreshListings} />}
         </> : <div className="mt-6 rounded-3xl bg-white p-8"><p>Sign in to view your applications and account.</p><button className="button-primary mt-5" onClick={() => openModal({ type: 'auth' })}>Sign in</button></div>}
       </div> : isChallengePage ? <ChallengesPage challenges={challenges} onOpen={(item) => openModal({ type: 'challenge', item })} /> : isInfoPage ? <InfoOfferPage events={events} onOpen={(item) => openModal({ type: 'event', item })} /> : <>
       <section id="home" className="hero page-container">
         <div className="hero-content">
-          <div className="hero-badges"><span className="hero-badge peach-badge">Verified Companies & Escrow Prizes</span><span className="hero-badge lilac-badge">Recommendation Letters</span></div>
+          <div className="hero-badges"><span className="hero-badge peach-badge">Verified Companies & Prize Pools</span><span className="hero-badge lilac-badge">Recommendation Letters</span></div>
           <h1>Where real company<br className="hidden sm:block" /> projects meet proven talent.</h1>
-          <p className="hero-description">Companies post verified challenges with clear role or education requirements and protected prize pools. Winners continue the project with the team, and every valid participant earns an official recommendation letter—alongside curated hackathons, engineering events, and webinars.</p>
+          <p className="hero-description">Companies post reviewed challenges with clear requirements and listed prize pools. Explore company projects alongside curated hackathons, engineering events, and webinars.</p>
           <a className="button-primary hero-cta" href="#skill-challenges">Explore Challenges</a>
         </div>
       </section>

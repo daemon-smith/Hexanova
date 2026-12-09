@@ -2,6 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/bootstrap.php';
 require dirname(__DIR__) . '/migrate.php';
+require dirname(__DIR__) . '/companies.php';
 
 try {
     startSession();
@@ -45,13 +46,7 @@ try {
         if ($path === '/api/auth/register') {
             $name = textField($body, 'name', 2, 100);
             if (mb_strlen($password) < 10) respond(['error' => 'Use a password with at least 10 characters.'], 422);
-            $insert = $db->prepare('INSERT INTO users (name, email, password_hash) VALUES (?, ?, ?)');
-            try { $insert->execute([$name, $email, password_hash($password, PASSWORD_BCRYPT, ['cost' => 12])]); }
-            catch (PDOException $error) {
-                if (($error->errorInfo[1] ?? 0) === 1062) respond(['error' => 'An account with this email already exists. Please sign in.'], 409);
-                throw $error;
-            }
-            $user = ['id' => (int) $db->lastInsertId(), 'name' => $name, 'email' => $email, 'role' => 'member'];
+            $user = registerAccount($db, $body, $name, $email, $password);
         } else {
             $select = $db->prepare('SELECT id, name, email, role, password_hash FROM users WHERE email = ?');
             $select->execute([$email]);
@@ -68,6 +63,7 @@ try {
 
     if (str_starts_with($path, '/api/admin/')) {
         $admin = requireAdmin($db);
+        handleCompanyReview($db, $method, $path);
         if ($method === 'POST' && preg_match('#^/api/admin/users/(\d+)/delete$#', $path, $matches)) {
             $id = (int) $matches[1];
             if ($id === (int) $admin['id']) respond(['error' => 'You cannot delete your own account.'], 409);
@@ -90,6 +86,8 @@ try {
             respond(['users' => $db->query('SELECT id, name, email, role, created_at FROM users ORDER BY id DESC LIMIT 500')->fetchAll()]);
         }
     }
+
+    if (str_starts_with($path, '/api/company/')) handleCompanyRequest($db, $method, $path);
 
     if ($method === 'POST' && $path === '/api/auth/logout') {
         $_SESSION = [];
@@ -118,7 +116,7 @@ try {
 
     if ($method === 'POST' && preg_match('#^/api/events/(\d+)/registrations$#', $path, $matches)) {
         $user = requireUser();
-        $select = $db->prepare('SELECT id FROM events WHERE id = ?'); $select->execute([(int) $matches[1]]);
+        $select = $db->prepare('SELECT id FROM events WHERE id = ? AND published = 1'); $select->execute([(int) $matches[1]]);
         if (!$select->fetch()) respond(['error' => 'Event not found.'], 404);
         $insert = $db->prepare('INSERT INTO event_registrations (user_id, event_id) VALUES (?, ?)');
         try { $insert->execute([$user['id'], (int) $matches[1]]); }
@@ -140,6 +138,7 @@ try {
 
     respond(['error' => 'Endpoint not found.'], 404);
 } catch (Throwable $error) {
+    if (isset($db) && $db->inTransaction()) $db->rollBack();
     error_log('[SkillUp] ' . $error->getMessage());
     respond(['error' => 'The service is temporarily unavailable. Please try again later.'], 503);
 }
